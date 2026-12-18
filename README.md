@@ -54,6 +54,12 @@ Use matched regions of interest. Low peak attenuation makes the ratio unstable. 
 
 [Canadian Urological Association guideline: Diagnosis, management, and followup of the incidentally discovered adrenal mass.](https://pmc.ncbi.nlm.nih.gov/articles/PMC9970641/) · Adrenal imaging guideline, relative washout equation with a 15-minute delay.
 
+### Body surface area
+
+180 cm and 80 kg give √(180 × 80 / 3600) = 2 m².
+
+[Source](https://pubmed.ncbi.nlm.nih.gov/3657876/)
+
 ## Scope of verification
 
 Example arithmetic and browser behavior are software checks. Clinical performance, usability with practicing physicians and effects on patient outcomes have not been established for this implementation.

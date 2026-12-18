@@ -23,7 +23,7 @@ function calculate(){
  const nums=[];let error='',missing=0
  current.fields.forEach(([label,min,max],i)=>{
   const rawValue=raw(i).trim().replace('−','-'),x=Number(rawValue)
-  const invalid=rawValue!==''&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawValue)||!Number.isFinite(x)||x<min||x>max||(label.endsWith('(integer)')&&!Number.isInteger(x)))
+  const invalid=rawValue!==''&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawValue)||!Number.isFinite(x)||x<min||x>max||(label.endsWith('(integer)')&&(!Number.isInteger(x)||!/^[0-9]+(?:[.]0+)?$/.test(rawValue))))
   $('v'+i)?.setAttribute('aria-invalid',String(invalid))
   if(invalid&&!error)error=label.replace(' (integer)','')+' requires '+(label.endsWith('(integer)')?'a whole number':'a value')+' from '+min+' to '+max+'.'
   if(rawValue==='')missing++
@@ -39,7 +39,7 @@ function calculate(){
  $('copy').disabled=false
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('value').animate([{opacity:.6,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180})
  const pair=(id,values,text)=>{transfer={id,values,demo};$('pair').hidden=false;$('pair').textContent=text+' →'}
- if(current.name==='Standardized future liver remnant'&&result<=100)pair(1,[rounds(result,9)],'Use as baseline for growth')
+ if(active===4&&result>=1&&result<=4)pair(0,[null,rounds(result,9)],'Use for liver volumetry');if(current.name==='Standardized future liver remnant'&&result<=100)pair(1,[rounds(result,9)],'Use as baseline for growth')
 }
 function show(idx,carry){
  active=idx;current=models[idx];demo=carry?.demo??false;const m=current
@@ -54,7 +54,7 @@ function show(idx,carry){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('work').animate([{opacity:.98,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:240})
 }
 function route(){
- const id=Math.max(0,models.findIndex(m=>'#'+m.slug===location.hash))
+ const id=Number(document.body.dataset.toolIndex)
  const carry=transfer?.id===id&&transfer?.selected?transfer:null;show(id,carry)
 }
 $('pair').onclick=()=>{if(transfer){transfer.selected=true;location.hash=models[transfer.id].slug}}
@@ -63,7 +63,7 @@ $('clear').onclick=()=>{show(active);$('fields').querySelector('input,select')?.
 $('fields').oninput=()=>{calculate()}
 $('copy').onclick=async()=>{
  if(last===null)return
- const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+'\n'+current.url
+ const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+($('checks').textContent?'\n'+$('checks').textContent:'')+'\n'+current.url
  try{await navigator.clipboard.writeText(text);if(v===version)$('copy').textContent='Copied'}catch{if(v===version){const range=document.createRange();range.selectNodeContents($('readout'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Select and copy'}}
 }
 addEventListener('hashchange',()=>{route();$('title').focus({preventScroll:true});if(innerWidth<761)$('work').scrollIntoView({block:'start'})})
@@ -88,7 +88,7 @@ function explain([a,b,c,d,e,f,g,h],r){
  switch(current.name){
  case 'Standardized future liver remnant':body=facts(['Estimated total liver volume',fmt(1267*b-794)+' mL'],['Measured remnant',fmt(a)+' mL']);break
  case 'Remnant growth after embolization':body=rule(a,b,'Baseline','First follow-up','%')+facts(['Total change',fmt(b-a)+' percentage points']);break
- case 'Lung shunt fraction':body=ring(r,'Lung fraction')+facts(['Total processed counts',fmt(a+b)]);break
+ case 'Body surface area':body=facts(['Height',fmt(a)+' cm'],['Weight',fmt(b)+' kg']);break;case 'Lung shunt fraction':body=ring(r,'Lung fraction')+facts(['Total processed counts',fmt(a+b)]);break
  case 'Relative adrenal CT washout':body=facts(['Attenuation change from peak',fmt(b-a)+' HU']);break
  }
  box.innerHTML=body
