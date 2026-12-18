@@ -63,3 +63,93 @@ Use matched regions of interest. Low peak attenuation makes the ratio unstable. 
 ## Scope of verification
 
 Example arithmetic and browser behavior are software checks. Clinical performance, usability with practicing physicians and effects on patient outcomes have not been established for this implementation.
+
+## Additional methods
+
+### [Albumin–bilirubin score](albi/)
+
+0.66 × log₁₀(bilirubin) − 0.085 × albumin
+
+Reproduce the example with Total bilirubin (µmol/L) = 20, Albumin (g/L) = 40. Expected output -2.541 ALBI.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC6219966/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC11576413/)
+
+### [AST to platelet ratio](apri/)
+
+100 × (AST / upper limit) / platelets
+
+Reproduce the example with AST (U/L) = 60, AST upper limit (U/L) = 40, Platelets (10⁹/L) = 150. Expected output 1 APRI.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC3314885/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC10499853/)
+
+### [Fibrosis index](fib4/)
+
+Age × AST / (platelets × √ALT)
+
+Reproduce the example with Age (years) = 60, AST (U/L) = 50, Platelets (10⁹/L) = 150, ALT (U/L) = 64. Expected output 2.5 FIB-4.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC4387271/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC10106601/)
+
+### [Tumor burden score](tumor-burden/)
+
+√(maximum diameter² + tumor count²)
+
+Reproduce the example with Largest diameter (cm) = 4, Number of tumors = 3. Expected output 5 TBS.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC12731225/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC10449870/)
+
+### [Platelet to spleen ratio](platelet-spleen/)
+
+Platelets in 10⁹/L / splenic diameter in mm
+
+Reproduce the example with Platelets (10⁹/L) = 150, Spleen diameter (mm) = 125. Expected output 1.2 (10⁹/L)/mm.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC11384355/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC12946649/)
+
+### [Liver–spleen attenuation](liver-spleen/)
+
+Mean liver HU − mean spleen HU
+
+Reproduce the example with Mean liver attenuation (HU) = 42, Mean spleen attenuation (HU) = 54. Expected output -12 HU.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC4064084/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC6223150/)
+
+### [Absolute adrenal washout](absolute-washout/)
+
+100 × (enhanced − delayed) / (enhanced − unenhanced)
+
+Reproduce the example with Unenhanced (HU) = 20, Peak enhanced (HU) = 100, Delayed at 15 min (HU) = 44. Expected output 70 %.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC6349247/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC5236029/)
+
+### [Target lesion change](target-change/)
+
+100 × (follow-up sum − baseline sum) / baseline sum
+
+Reproduce the example with Baseline sum (mm) = 120, Follow-up sum (mm) = 84. Expected output -30 %.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC8183261/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC6494357/)
+
+### [Volume doubling time](doubling/)
+
+Days × ln(2) / ln(follow-up volume / initial volume)
+
+Reproduce the example with Initial volume (mL) = 15, Follow-up volume (mL) = 30, Elapsed days = 90. Expected output 90 days.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC8082461/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC4669107/)
+
+### [Coil packing density](packing/)
+
+100 × total coil volume / aneurysm volume
+
+Reproduce the example with Total coil volume (mm³) = 50, Aneurysm volume (mm³) = 200. Expected output 25 %.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC8119172/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC2614357/)
+
+### [Hepatic venous pressure gradient](hvpg/)
+
+Mean wedged pressure − mean free pressure
+
+Reproduce the example with Mean wedged pressure (mmHg) = 18, Mean free pressure (mmHg) = 6. Expected output 12 mmHg.
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC8043695/) · [Related evidence](https://pmc.ncbi.nlm.nih.gov/articles/PMC11090185/)

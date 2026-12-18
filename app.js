@@ -29,12 +29,12 @@ function calculate(){
   if(rawValue==='')missing++
   nums.push(x)
  })
- if(!missing&&!error)error=cross(current.name,nums)
+ if(!missing&&!error)error=cross(current.name,nums)||crosscheck(nums)
  $('status').textContent=error?'Check measurements':demo?'Example result':missing?'Measurements':'Result'
  if(error||missing){$('summary').textContent=error||('Complete '+missing+' more '+(missing===1?'field':'fields')+' to calculate.');return}
  const result=functions[active](...nums)
  if(!Number.isFinite(result)){$('summary').textContent='Check the values and units.';return}
- explain(nums,result);last=rounds(result)+' '+current.unit
+ if(active>=5)details(nums,result);else explain(nums,result);last=rounds(result)+' '+current.unit
  $('value').textContent=rounds(result);$('summary').textContent=' '+current.unit
  $('copy').disabled=false
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('value').animate([{opacity:.6,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180})
@@ -107,3 +107,61 @@ function reflectInputs(){
  }
 }
 new MutationObserver(reflectInputs).observe($('summary'),{childList:true})
+
+function crosscheck(x){
+ const [a,b,c,d,e,f]=x
+ switch(current.check){
+ case 'pairs': if(x.some((v,i)=>i%2===0&&(v===0)!==(x[i+1]===0)))return 'Review area and intensity together. Use two zeros for an unaffected region.';break
+ case 'units':if(x.reduce((u,v)=>u+v,0)>100.00000001)return 'Total hand units cannot exceed 100.';break
+ case 'hiscr':if(a+b<3)return 'Enter at least three baseline abscesses and inflammatory nodules combined.';break
+ case 'mlossi':if(c%3!==0)return 'New or expanding lesions contribute three points per affected site.';break
+ case 'subset':if(b>a)return 'The subset cannot exceed the observation period.';break
+ case 'ratio':if(a+c>1440)return 'Sleep periods together cannot exceed 24 hours.'
+ if(d===0)return 'The reference rate is zero. A ratio cannot be calculated.';break
+ case 'stages':if(a+b+c+d<=0||a+b+c+d>1440)return 'The sleep total must be positive and no more than 24 hours.';break
+ case 'enhancement':if(b<=a)return 'Peak attenuation must exceed the unenhanced measurement.';break
+ case 'growth':if(b<=a)return 'A positive doubling time requires an increase in volume.';break
+ case 'packing':if(a>b)return 'Check both volumes and units. Coil volume exceeds the segmented sac.';break
+ }
+ return ''
+}
+function details(x,r){
+ const [a,b,c,d,e,f]=x
+ const num=v=>Number(v.toPrecision(6)).toString()
+ const names=current.fields.map(f=>f[0].split(' (')[0])
+ let rows=[]
+ switch(current.detail){
+ case 'weighted':case 'regions':
+ for(let i=0;i<x.length;i+=2){
+ const weight=active===5?[.1,.2,.3,.4][i/2]:active===8?[.3,.3,.3,.1][i/2]:1
+ rows.push([names[i].replace(' signs total','').replace(' area',''),num(x[i]*x[i+1]*weight)])
+ }
+ break
+ case 'hiscr':rows=[['Baseline lesions',a+b],['Current lesions',d+e],['HiSCR',2*(d+e)<=a+b&&d<=a&&f<=c?'Met':'Not met']];break
+ case 'tst':rows=[['Sleep hours',num(a/60)],['Numerator',b]];break
+ case 'ratio':rows=[[names[0].replace('sleep','AHI'),num(60*b/a)+'/h'],[names[2].replace('sleep','AHI'),num(60*d/c)+'/h']];break
+ case 'clock':rows=[['Time difference',Math.floor(r/60)+' h '+r%60+' min']];break
+ case 'stages':rows=x.map((v,i)=>[names[i],num(100*v/r)+'%']);break
+ case 'psr':rows=[['Platelets per µL',num(1000*a)],['Diameter in mm',b]];break
+ default:
+ switch(current.slug){
+ case 'uas7':rows=[['Daily mean',num(r/7)],['Highest day',Math.max(...x)]];break
+ case 'napsi':rows=[['Right hand',a+b+c+d+e],['Left hand',r-a-b-c-d-e]];break
+ case 'albi':rows=[['Bilirubin component',num(.66*Math.log10(a))],['Albumin component',num(-.085*b)]];break
+ case 'apri':rows=[['AST / upper limit',num(a/b)],['Platelets',c]];break
+ case 'fib4':rows=[['Age × AST',num(a*b)],['Platelets × √ALT',num(c*Math.sqrt(d))]];break
+ case 'tumor-burden':rows=[['Diameter²',num(a*a)],['Count²',num(b*b)]];break
+ case 'doubling':rows=[['Volume ratio',num(b/a)],['Study interval',c+' d']];break
+ case 'absolute-washout':rows=[['Enhancement',num(b-a)+' HU'],['Delayed decrease',num(b-c)+' HU']];break
+ case 'target-change':rows=[['Change in sum',num(b-a)+' mm'],['Follow-up sum',num(b)+' mm']];break
+ case 'mslt':rows=[['Shortest latency',Math.min(...x)+' min'],['Longest latency',Math.max(...x)+' min']];break
+ case 'rei':rows=[['Monitoring hours',num(a/60)],['Total events',b+c]];break
+ case 'pap-usage':rows=[['Nights below 4 h',a-b],['Nights at or above 4 h',b]];break
+ case 'vasi':rows=[['Total hand units',num(x.reduce((u,v)=>u+v,0))],['Fully depigmented units',f]];break
+ case 'gags':rows=[['Face',r-3*f],['Chest and back',3*f]];break
+ default:rows=x.map((v,i)=>[names[i],v])
+ }}
+ $('breakdown').replaceChildren()
+ rows.forEach(([name,val])=>{const div=document.createElement('div'),label=document.createElement('span'),amount=document.createElement('b');div.className='fact';label.textContent=name;amount.textContent=val;div.append(label,amount);$('breakdown').append(div)})
+}
+function hasSleep(i){return i<=4||[5,6,7,13].includes(i)}

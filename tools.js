@@ -1,5 +1,5 @@
 const extras=$('extras'),checks=$('checks')
-function enhance(){
+function enhance(){document.getElementById('switcher').open=false;document.querySelector('#switcher summary').textContent='Switch calculator · '+current.name;
  const [pub,label,context]=links[active]
  $('more').href=pub.startsWith('http')?pub:'https://pubmed.ncbi.nlm.nih.gov/'+pub+'/'
  $('more').textContent=label+' ↗'
@@ -53,7 +53,7 @@ function verifyEntries(){
  let text=''
  const a=Number(raw(0)),b=Number(raw(1))
  if(last!==null){
- if(current.name==='SCORAD'&&a===0&&b>3)text='Check zero affected area against the intensity total. Dryness alone contributes at most three points.'
+ if(current.slug==='hvpg'&&a<b)text='Negative gradient. Check pressure labels and transducer zero.';if(current.name==='SCORAD'&&a===0&&b>3)text='Check zero affected area against the intensity total. Dryness alone contributes at most three points.'
  if(current.name==='IHS4'){const n=a+2*b+4*Number(raw(2));text='IHS4 severity · '+(n<=3?'Mild (≤3)':n<=10?'Moderate (4–10)':'Severe (≥11)')}
  if((current.name==='Apnea–hypopnea index'||current.name==='Respiratory disturbance index')&&b+Number(raw(2))>6*a)text='Check sleep minutes and event counts for adult scoring. Six hours is 360 minutes.'
  if(current.name==='Standardized future liver remnant'&&a>1267*b-794)text='Remnant exceeds the estimated total. Check volume in mL and body surface area in m².'
