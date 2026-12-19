@@ -19,7 +19,7 @@ function cross(name,[a,b,c]){
  return ''
 }
 function calculate(){
- version++;$('fields').inert=demo;if($('quick'))$('quick').inert=demo;$('breakdown').replaceChildren();$('mode').hidden=!demo;$('clear').textContent=demo?'Start blank':'Clear';last=null;transfer=null;$('copy').disabled=true;$('copy').textContent='Copy result';$('pair').hidden=true;$('value').textContent='';$('summary').textContent=''
+ document.getElementById('manualCopy')?.remove();version++;$('fields').inert=demo;if($('quick'))$('quick').inert=demo;$('breakdown').replaceChildren();$('mode').hidden=!demo;$('clear').textContent=demo?'Start blank':'Clear';last=null;transfer=null;$('copy').disabled=true;$('copy').textContent='Copy result';$('pair').hidden=true;$('value').textContent='';$('summary').textContent=''
  const nums=[];let error='',missing=0
  current.fields.forEach(([label,min,max],i)=>{
   const rawValue=raw(i).trim().replace('−','-'),x=Number(rawValue)
@@ -63,8 +63,11 @@ $('clear').onclick=()=>{show(active);$('fields').querySelector('input,select')?.
 $('fields').oninput=()=>{calculate()}
 $('copy').onclick=async()=>{
  if(last===null)return
- const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+($('checks').textContent?'\n'+$('checks').textContent:'')+'\n'+current.url
- try{await navigator.clipboard.writeText(text);if(v===version)$('copy').textContent='Copied'}catch{if(v===version){const range=document.createRange();range.selectNodeContents($('readout'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Select and copy'}}
+ const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+($('checks').textContent?'\n'+$('checks').textContent:'')+(document.querySelector('#breakdown .contextResult')?'\n'+Array.from(document.querySelectorAll('#breakdown .contextResult .fact'),row=>[...row.children].map(el=>el.textContent).join(' ')).join(' · '):'')+'\n'+current.url
+ try{await navigator.clipboard.writeText(text);if(v===version)$('copy').textContent='Copied'}catch{if(v===version){const note=$('manualCopy')||document.createElement('textarea')
+ note.id='manualCopy';note.readOnly=true;note.setAttribute('aria-label','Complete calculation for manual copy')
+ note.value=text;note.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;font:16px/1.5 system-ui;height:10rem;color:#132331;background:white;border:1px solid currentColor;border-radius:8px;padding:12px'
+ $('copy').after(note);note.focus();note.select();$('copy').textContent='Copy selected text manually'}}
 }
 addEventListener('hashchange',()=>{route();$('title').focus({preventScroll:true});if(innerWidth<761)$('work').scrollIntoView({block:'start'})})
 addEventListener('pageshow',e=>{if(e.persisted)show(active)})
@@ -86,7 +89,10 @@ function explain([a,b,c,d,e,f,g,h],r){
  const marks=n=>'<div class="marks">'+Array.from({length:n},(_,i)=>'<span class="'+(i<r?'on':'')+'">'+(i+1)+'</span>').join('')+'</div>'
  let body=''
  switch(current.name){
- case 'Standardized future liver remnant':body=facts(['Estimated total liver volume',fmt(1267*b-794)+' mL'],['Measured remnant',fmt(a)+' mL']);break
+ case 'Standardized future liver remnant':body=facts(['Estimated total liver volume',fmt(1267*b-794)+' mL'],['Measured remnant',fmt(a)+' mL'])
+  const original=100*a/(1267.28*b-794.41)
+  body+='<div class="contextResult">'+facts(['Original regression',fmt(original)+'%'],['Rounded − original',fmt(Number((r-original).toFixed(6)))+' pp'])+'</div>'
+  break
  case 'Remnant growth after embolization':body=rule(a,b,'Baseline','First follow-up','%')+facts(['Total change',fmt(b-a)+' percentage points']);break
  case 'Body surface area':body=facts(['Height',fmt(a)+' cm'],['Weight',fmt(b)+' kg']);break;case 'Lung shunt fraction':body=ring(r,'Lung fraction')+facts(['Total processed counts',fmt(a+b)]);break
  case 'Relative adrenal CT washout':body=facts(['Attenuation change from peak',fmt(b-a)+' HU']);break
@@ -152,7 +158,7 @@ function details(x,r){
  case 'fib4':rows=[['Age × AST',num(a*b)],['Platelets × √ALT',num(c*Math.sqrt(d))]];break
  case 'tumor-burden':rows=[['Diameter²',num(a*a)],['Count²',num(b*b)]];break
  case 'doubling':rows=[['Volume ratio',num(b/a)],['Study interval',c+' d']];break
- case 'absolute-washout':rows=[['Enhancement',num(b-a)+' HU'],['Delayed decrease',num(b-c)+' HU']];break
+ case 'absolute-washout':rows=[['Enhancement',num(b-a)+' HU'],['Delayed decrease',num(b-c)+' HU'],['Change per +1 HU delayed',num(-100/(b-a))+' pp']];break
  case 'target-change':rows=[['Change in sum',num(b-a)+' mm'],['Follow-up sum',num(b)+' mm']];break
  case 'mslt':rows=[['Shortest latency',Math.min(...x)+' min'],['Longest latency',Math.max(...x)+' min']];break
  case 'rei':rows=[['Monitoring hours',num(a/60)],['Total events',b+c]];break
